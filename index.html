@@ -1,0 +1,255 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Document</title>
+</head>
+<body>
+    <!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <title>Marketplace Geek</title>
+  <style>
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    body {
+      font-family: 'Poppins', sans-serif;
+      background: #f0f2f5;
+      color: #333;
+    }
+    header {
+      background: linear-gradient(90deg, #6a11cb 0%, #2575fc 100%);
+      color: white;
+      padding: 1.5rem;
+      text-align: center;
+      font-size: 1.8rem;
+      font-weight: 600;
+      position: sticky;
+      top: 0;
+      z-index: 1000;
+      box-shadow: 0 4px 8px rgba(0,0,0,0.15);
+    }
+    #carrinho {
+      position: absolute;
+      right: 1.5rem;
+      top: 1.8rem;
+      font-size: 1rem;
+      background: white;
+      color: #2575fc;
+      padding: 0.3rem 0.8rem;
+      border-radius: 20px;
+      font-weight: bold;
+      box-shadow: 0 2px 6px rgba(0,0,0,0.2);
+    }
+    .container {
+      padding: 2rem;
+      max-width: 1200px;
+      margin: auto;
+    }
+    h2 {
+      margin-bottom: 1rem;
+      text-align: center;
+      color: #444;
+      font-weight: 600;
+    }
+    #login {
+      max-width: 360px;
+      margin: 4rem auto;
+      background: white;
+      padding: 2rem;
+      border-radius: 16px;
+      box-shadow: 0 6px 16px rgba(0,0,0,0.15);
+      text-align: center;
+    }
+    #login input {
+      width: 100%;
+      padding: 0.8rem;
+      margin: 0.5rem 0;
+      border: 1px solid #ccc;
+      border-radius: 10px;
+      font-size: 1rem;
+    }
+    #login button {
+      width: 100%;
+      padding: 0.8rem;
+      margin-top: 1rem;
+      background: linear-gradient(90deg, #6a11cb 0%, #2575fc 100%);
+      border: none;
+      color: white;
+      border-radius: 10px;
+      cursor: pointer;
+      font-size: 1rem;
+      font-weight: bold;
+      transition: transform 0.2s;
+    }
+    #login button:hover { transform: scale(1.03); }
+    .produtos {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+      gap: 1.8rem;
+      margin-top: 1.5rem;
+    }
+    .card {
+      background: white;
+      border-radius: 16px;
+      box-shadow: 0 6px 16px rgba(0,0,0,0.1);
+      padding: 1rem;
+      text-align: center;
+      transition: transform 0.3s, box-shadow 0.3s;
+    }
+    .card:hover {
+      transform: translateY(-6px);
+      box-shadow: 0 12px 24px rgba(0,0,0,0.2);
+    }
+    .card img {
+      width: 100%;
+      height: 180px;
+      object-fit: cover;
+      border-radius: 12px;
+      margin-bottom: 0.8rem;
+    }
+    .card h3 {
+      margin: 0.5rem 0;
+      font-size: 1.2rem;
+      color: #222;
+    }
+    .preco {
+      color: #2575fc;
+      font-size: 1.1rem;
+      font-weight: bold;
+      margin: 0.5rem 0 1rem;
+    }
+    .botoes {
+      display: flex;
+      justify-content: center;
+      gap: 0.6rem;
+    }
+    button {
+      border: none;
+      padding: 0.6rem 1rem;
+      border-radius: 8px;
+      cursor: pointer;
+      font-size: 0.9rem;
+      font-weight: bold;
+      transition: background 0.3s, transform 0.2s;
+    }
+    .carrinho-btn {
+      background: #4CAF50;
+      color: white;
+    }
+    .carrinho-btn:hover { background: #43a047; transform: scale(1.05); }
+    .comprar-btn {
+      background: #2575fc;
+      color: white;
+    }
+    .comprar-btn:hover { background: #1a5ed8; transform: scale(1.05); }
+    #compraRealizada {
+      display: none;
+      position: fixed;
+      top: 50%; left: 50%;
+      transform: translate(-50%, -50%);
+      background: white;
+      padding: 2rem;
+      border-radius: 16px;
+      box-shadow: 0 8px 20px rgba(0,0,0,0.3);
+      text-align: center;
+      z-index: 2000;
+    }
+    #compraRealizada h3 { margin-bottom: 1rem; color: #4CAF50; }
+    #compraRealizada button { background: #2575fc; color: white; margin-top: 1rem; }
+    .hidden { display: none; }
+  </style>
+</head>
+<body>
+  <header>
+    Marketplace Geek
+    <span id="carrinho" class="hidden">Carrinho: 0</span>
+  </header>
+
+  <div id="login" class="container">
+    <h2>Login</h2>
+    <input type="text" id="usuario" placeholder="Usuário">
+    <input type="password" id="senha" placeholder="Senha">
+    <button onclick="fazerLogin()">Entrar</button>
+    <p id="erro" style="color:red; text-align:center; margin-top:0.5rem;"></p>
+  </div>
+
+  <div id="marketplace" class="container hidden">
+    <h2>Produtos</h2>
+    <div class="produtos" id="listaProdutos"></div>
+  </div>
+
+  <div id="compraRealizada">
+    <h3>✅ Compra realizada com sucesso!</h3>
+    <p id="produtoComprado"></p>
+    <button onclick="fecharTelaCompra()">Fechar</button>
+  </div>
+
+  <script>
+    let carrinho = 0;
+
+    const produtos = [
+      { nome: "The Witcher 3", preco: "R$ 90,00", img: "https://upload.wikimedia.org/wikipedia/en/0/0c/Witcher_3_cover_art.jpg" },
+      { nome: "Camiseta Geek", preco: "R$ 50,00", img: "https://m.media-amazon.com/images/I/71JtK1vSb3L._AC_UL1500_.jpg" },
+      { nome: "Livro - Senhor dos Anéis", preco: "R$ 30,00", img: "https://m.media-amazon.com/images/I/81t2CVWEsUL._AC_UF1000,1000_QL80_.jpg" },
+      { nome: "Bola de Futebol", preco: "R$ 120,00", img: "https://m.media-amazon.com/images/I/71oQWZ-QTQL._AC_SL1500_.jpg" },
+      { nome: "Controle Xbox Series", preco: "R$ 350,00", img: "https://m.media-amazon.com/images/I/61rzVxu3XUL._AC_SL1500_.jpg" },
+      { nome: "Mouse Gamer RGB", preco: "R$ 150,00", img: "https://m.media-amazon.com/images/I/61Q2ZxyLwXL._AC_SL1500_.jpg" },
+      { nome: "Coleção Harry Potter (usados)", preco: "R$ 200,00", img: "https://m.media-amazon.com/images/I/91OINeHnJGL._AC_UF1000,1000_QL80_.jpg" },
+      { nome: "Funko Pop - Homem de Ferro", preco: "R$ 110,00", img: "https://m.media-amazon.com/images/I/71lr0lq4VbL._AC_SL1500_.jpg" },
+      { nome: "Headset Gamer RGB", preco: "R$ 250,00", img: "https://m.media-amazon.com/images/I/71c5VhK5S5L._AC_SL1500_.jpg" },
+      { nome: "Tênis Esportivo Nike", preco: "R$ 400,00", img: "https://m.media-amazon.com/images/I/71C5l7j-DtL._AC_UL1500_.jpg" },
+      { nome: "Teclado Mecânico RGB", preco: "R$ 300,00", img: "https://m.media-amazon.com/images/I/71U0a5VRQzL._AC_SL1500_.jpg" },
+      { nome: "Boneco Darth Vader", preco: "R$ 90,00", img: "https://m.media-amazon.com/images/I/71rG4J1cvHL._AC_SL1500_.jpg" }
+    ];
+
+    const lista = document.getElementById('listaProdutos');
+    produtos.forEach(p => {
+      const card = document.createElement('div');
+      card.className = 'card';
+      card.innerHTML = `
+        <img src="${p.img}" alt="${p.nome}">
+        <h3>${p.nome}</h3>
+        <p class="preco">${p.preco}</p>
+        <div class="botoes">
+          <button class="carrinho-btn" onclick="adicionarCarrinho()">+ Carrinho</button>
+          <button class="comprar-btn" onclick="comprarAgora('${p.nome}')">Comprar</button>
+        </div>
+      `;
+      lista.appendChild(card);
+    });
+
+    function fazerLogin() {
+      const user = document.getElementById('usuario').value;
+      const pass = document.getElementById('senha').value;
+      const erro = document.getElementById('erro');
+
+      if (user === "user" && pass === "1234") {
+        document.getElementById('login').classList.add('hidden');
+        document.getElementById('marketplace').classList.remove('hidden');
+        document.getElementById('carrinho').classList.remove('hidden');
+      } else {
+        erro.textContent = "Usuário ou senha incorretos!";
+      }
+    }
+
+    function adicionarCarrinho() {
+      carrinho++;
+      document.getElementById('carrinho').textContent = "Carrinho: " + carrinho;
+    }
+
+    function comprarAgora(produto) {
+      document.getElementById('compraRealizada').style.display = "block";
+      document.getElementById('produtoComprado').textContent = "Produto: " + produto;
+    }
+
+    function fecharTelaCompra() {
+      document.getElementById('compraRealizada').style.display = "none";
+    }
+  </script>
+</body>
+</html>
+
+</body>
+</html>
